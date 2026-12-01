@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ASM-21/olca-contrib/main/docs/schemas/measured-pcf-0.1.0.json",
+  "title": "olca-contrib measured PCF extension 0.1.0",
+  "description": "Data model extension for a PACT v3 ProductFootprint built from metered energy. Carries what PACT v3 has no field for: min-max bounds over emission factor ranges, the fidelity grade of every activity line and factor, and the rule used for the primary data share. Draft, not registered with PACT.",
+  "type": "object",
+  "required": ["boundsKgCO2e", "boundsMeaning", "weakestGrade", "primaryDataShareRule", "lines"],
+  "additionalProperties": false,
+  "$defs": {
+    "decimal": {"type": "string", "pattern": "^[+-]?\\d+(\\.\\d+)?$"},
+    "grade": {"enum": ["nameplate", "statistical", "modeled", "measured"]}
+  },
+  "properties": {
+    "boundsKgCO2e": {
+      "description": "Lowest and highest PCF, kg CO2e per declared unit, with every factor at the end of its stated range.",
+      "type": "array", "items": {"$ref": "#/$defs/decimal"}, "minItems": 2, "maxItems": 2
+    },
+    "boundsMeaning": {"type": "string"},
+    "weakestGrade": {"$ref": "#/$defs/grade"},
+    "primaryDataShareRule": {"enum": ["primary_activity", "primary_activity_and_factor"]},
+    "lines": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "amount", "unit", "kgCO2e", "primaryActivity", "activityGrade", "factorGrade", "factorSource"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "amount": {"$ref": "#/$defs/decimal"},
+          "unit": {"type": "string", "minLength": 1},
+          "kgCO2e": {"$ref": "#/$defs/decimal"},
+          "primaryActivity": {"type": "boolean"},
+          "activityGrade": {"$ref": "#/$defs/grade"},
+          "factorGrade": {"$ref": "#/$defs/grade"},
+          "factorSource": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

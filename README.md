@@ -2,8 +2,9 @@
 
 Extensions for the [openLCA Python IPC client](https://github.com/GreenDelta/olca-ipc.py):
 safer Monte Carlo, name lookups that handle duplicates, batch calculations
-that always clean up, a process builder, and a bridge from measured
-manufacturing energy to openLCA processes.
+that always clean up, a process builder, a bridge from measured
+manufacturing energy to openLCA processes, and a path from metered machine
+energy to PACT v3 product carbon footprints.
 
 It sits on top of `olca-ipc` and only adds things. It is not a fork.
 
@@ -17,6 +18,7 @@ Try it without a server:
 ```bash
 python examples/03_issue_reproductions.py   # each upstream issue, reproduced
 python examples/01_offline_workflow.py      # variability, grid carbon, comparison
+python examples/04_metered_to_pact.py       # metered energy to PACT v3 footprints
 ```
 
 ---
@@ -153,6 +155,34 @@ check them against the current eGRID release before publishing anything.
 `ComparisonEngine` compares measured energy with database defaults and
 reports run-to-run variability. See [docs/API.md](docs/API.md).
 
+## Product carbon footprints from metered energy
+
+`olca_contrib.pcf` turns a machine's cumulative energy register into one PACT
+v3 `ProductFootprint` per part, without an openLCA server:
+
+- spreads logger gaps instead of dumping them into one second, and checks
+  every log for conservation, overlap and a power bound;
+- allocates idle and shared energy by a named rule and writes the rule into
+  `allocationRulesDescription`;
+- keeps, per activity line, whether the amount was measured, where the
+  factor came from, and a fidelity grade, and reports min-max bounds over the
+  factor ranges and which line to measure next;
+- lints any ProductFootprint against PACT v3, including the rules its JSON
+  schema cannot express, and validates against the official schema.
+
+```python
+from olca_contrib.pcf import example, lint_pact_v3
+r = example.run()
+print(r["footprints"]["SN-001"].summary())
+print(lint_pact_v3(r["pact"]["SN-001"]))
+```
+
+[docs/SUPPLIER_PCF_GUIDE.md](docs/SUPPLIER_PCF_GUIDE.md) is the method in
+plain language for shops answering customer requests,
+[docs/PCF.md](docs/PCF.md) is the API, and
+[docs/POSITIONING.md](docs/POSITIONING.md) places it against the
+manufacturing-energy and PCF literature.
+
 ## Command line
 
 ```bash
@@ -161,6 +191,8 @@ olca search "electricity" -t Flow
 olca inspect "steel production" -l US
 olca carbon 0.347 --compare-regions            # offline
 olca variability data/operations_repeated.csv  # offline
+olca pcf-example --out pcf-out                 # offline
+olca pcf-lint pcf-out/SN-001.json --fetch-schema
 ```
 
 ---
@@ -171,7 +203,7 @@ olca variability data/operations_repeated.csv  # offline
 python -m pytest
 ```
 
-There are 114 tests and none need a server. `tests/test_real_client.py` runs
+There are 144 tests and none need a server. `tests/test_real_client.py` runs
 the real `olca_ipc.Client` and `RestClient` classes against an in-memory
 fake of the JSON-RPC server, so it fails if the upstream API we depend on
 changes. CI runs the suite against the released packages and against

@@ -29,7 +29,7 @@ from olca_contrib.carbon import CarbonCalculator, EGRID_FACTORS
 from olca_contrib.compare import ComparisonEngine
 from olca_contrib.inspector import DatabaseInspector
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "find_by",

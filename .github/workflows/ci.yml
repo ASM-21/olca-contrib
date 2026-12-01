@@ -24,6 +24,13 @@ jobs:
       - run: python -m pytest -v
       - run: python examples/01_offline_workflow.py
       - run: python examples/03_issue_reproductions.py
+      - run: python examples/04_metered_to_pact.py
+      - name: PACT v3 example against the official schema
+        run: |
+          olca pcf-example --out pcf-out > /dev/null
+          olca pcf-lint pcf-out/SN-001.json --fetch-schema
+          echo "PACT_SPEC_PATH=$(ls ~/.cache/olca-contrib/pact_v3_openapi_*.yaml)" >> "$GITHUB_ENV"
+      - run: python -m pytest -v tests/test_pcf.py
 
   minimum:
     name: minimum versions (olca-ipc 2.6.3)
