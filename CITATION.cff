@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "olca-contrib: extensions for the openLCA Python IPC client"
+message: "If you use this software, please cite it."
+type: software
+authors:
+  - family-names: Morrissey
+    given-names: Andrew
+    orcid: "https://orcid.org/0009-0004-8758-2687"
+repository-code: "https://github.com/ASM-21/olca-contrib"
+version: 0.4.0
+license: MPL-2.0
+keywords:
+  - openLCA
+  - life cycle assessment
+  - Monte Carlo
+  - manufacturing
+abstract: >-
+  Extensions for the openLCA Python IPC client (olca-ipc): safer Monte Carlo
+  runs, name lookups that handle duplicates, batch calculations that always
+  clean up, a process builder, and a bridge from measured manufacturing energy
+  to openLCA processes. It sits on top of olca-ipc and only adds things.
