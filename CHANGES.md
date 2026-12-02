@@ -1,5 +1,23 @@
 # Changes
 
+## 0.5.0 (unreleased)
+
+### Added
+
+- **`olca_contrib.pcf`**: metered machine energy to PACT v3 product carbon
+  footprints, with no openLCA server. Register logs with gap spreading and
+  conservation, overlap and power-bound checks; shared-energy allocation by a
+  named rule; footprints with primary data share under two conventions,
+  min-max bounds over factor ranges, fidelity grades and a "measure next"
+  ranking; a PACT v3.0.3 writer and a linter for the rules the JSON schema
+  does not express; validation against the official schema on request.
+- `olca pcf-example` and `olca pcf-lint` commands, `examples/04_metered_to_pact.py`.
+- `docs/SUPPLIER_PCF_GUIDE.md` (method for shops answering customer PCF
+  requests; a test recomputes every figure it quotes), `docs/PCF.md` (API),
+  `docs/POSITIONING.md` (literature), and the extension schema
+  `docs/schemas/measured-pcf-0.1.0.json`.
+- `pact` extra (`pyyaml`, `jsonschema`), also in `dev` and `all`.
+
 ## 0.4.0 (2026-11-20)
 
 An audit against upstream source found that several things in 0.3.0 were

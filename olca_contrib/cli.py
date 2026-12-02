@@ -8,6 +8,8 @@ Command-line interface for common openLCA IPC operations.
     olca duplicates
     olca carbon 0.347 --region RFCW --compare-regions
     olca variability data.csv
+    olca pcf-example --out pcf-out
+    olca pcf-lint pcf-out/SN-001.json --fetch-schema
 """
 
 import argparse
@@ -149,6 +151,50 @@ def cmd_variability(args):
     print()
 
 
+def cmd_pcf_example(args):
+    import json
+    import os
+    from olca_contrib.pcf import example
+    r = example.run(args.allocation)
+    os.makedirs(args.out, exist_ok=True)
+    for unit, doc in r["pact"].items():
+        path = os.path.join(args.out, f"{unit}.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(doc, fh, indent=2)
+        print(f"{path}")
+        print(r["footprints"][unit].summary())
+    if r["violations"]:
+        for v in r["violations"]:
+            print(f"check failed: {v}")
+        raise SystemExit(1)
+
+
+def cmd_pcf_lint(args):
+    import json
+    import os
+    from olca_contrib.pcf import errors, fetch_pact_spec, lint_pact_v3, validate_schema
+    with open(args.file, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    docs = doc if isinstance(doc, list) else doc.get("data", [doc]) if isinstance(doc, dict) else []
+    spec = args.schema
+    if spec is None and args.fetch_schema:
+        spec = fetch_pact_spec(os.path.expanduser("~/.cache/olca-contrib"))
+    n_err = 0
+    for i, d in enumerate(docs):
+        label = d.get("id", f"#{i}") if isinstance(d, dict) else f"#{i}"
+        findings = lint_pact_v3(d)
+        for f in findings:
+            print(f"{label}  {f}")
+        n_err += len(errors(findings))
+        if spec:
+            for e in validate_schema(d, spec):
+                print(f"{label}  schema  {e}")
+                n_err += 1
+    print(f"{len(docs)} footprint(s), {n_err} error(s)")
+    if n_err:
+        raise SystemExit(1)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="olca",
                                      description="openLCA IPC utility commands")
@@ -184,6 +230,18 @@ def main():
     p.add_argument("--name-col", default="operation_name")
     p.add_argument("--energy-col", default="energy_kwh")
 
+    p = subs.add_parser("pcf-example",
+                        help="Write the synthetic metered-machine PACT v3 example")
+    p.add_argument("--out", default="pcf-out")
+    p.add_argument("--allocation", default="by_machine_time",
+                   choices=["by_machine_time", "by_direct_energy", "equal", "exclude"])
+
+    p = subs.add_parser("pcf-lint", help="Lint a PACT v3 ProductFootprint JSON file")
+    p.add_argument("file")
+    p.add_argument("--schema", help="Path to the PACT v3 OpenAPI file")
+    p.add_argument("--fetch-schema", action="store_true",
+                   help="Download the PACT v3 schema at a pinned commit and validate")
+
     args = parser.parse_args()
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
@@ -192,6 +250,7 @@ def main():
         "summary": cmd_summary, "search": cmd_search, "methods": cmd_methods,
         "inspect": cmd_inspect, "duplicates": cmd_duplicates,
         "carbon": cmd_carbon, "variability": cmd_variability,
+        "pcf-example": cmd_pcf_example, "pcf-lint": cmd_pcf_lint,
     }
     if args.command is None:
         parser.print_help()
