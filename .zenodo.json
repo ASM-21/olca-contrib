@@ -1,0 +1,27 @@
+{
+  "title": "olca-contrib: extensions for the openLCA Python IPC client",
+  "upload_type": "software",
+  "description": "Extensions for the openLCA Python IPC client (olca-ipc): safer Monte Carlo runs, name lookups that handle duplicates, batch calculations that always clean up, a process builder, and a bridge from measured manufacturing energy to openLCA processes. It sits on top of olca-ipc and only adds things.",
+  "creators": [
+    {
+      "name": "Morrissey, Andrew",
+      "orcid": "0009-0004-8758-2687"
+    }
+  ],
+  "license": "mpl-2.0",
+  "access_right": "open",
+  "keywords": [
+    "openLCA",
+    "life cycle assessment",
+    "Monte Carlo",
+    "manufacturing"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ASM-21/olca-contrib",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "This is independent personal work, done on my own time. It is not connected to my employer and uses no employer data, information or resources."
+}
