@@ -13,7 +13,7 @@ still at 2.7.0. Four issues are open and no pull requests.
 | [#5](https://github.com/GreenDelta/olca-ipc.py/issues/5) `find()` and duplicate names | closed | First-match behavior is documented in the API docs. Also #34, closed. | Keep `find_by` as a helper. No upstream PR. |
 | [#41](https://github.com/GreenDelta/olca-ipc.py/issues/41) Monte Carlo memory | open | Server leak in `CalculationQueue.nextSimulation`. Fixed in olca-modules `c895e0e` (2026-11-03), included in the v2.7.1 tag. Desktop openLCA is still at 2.7.0. | Post the status comment. Our old chunked workaround was wrong; replaced. |
 | [#4](https://github.com/GreenDelta/olca-ipc.py/issues/4) units get/find | open | msrocka's own issue; he called it "of course useful" on the forum. | Offer a PR after the first one lands. |
-| (new) REST names | not filed | In 2.7.0: `RestClient.get(name=...)` loses names with `#` or `?`; `get_descriptor(name=...)` hits a route that does not exist. Tests fail on master. | Pull request, ready. |
+| [#51](https://github.com/GreenDelta/olca-ipc.py/pull/51) REST names | merged 2026-11-24 | In 2.7.0: `RestClient.get(name=...)` loses names with `#` or `?`; `get_descriptor(name=...)` hits a route that does not exist. Tests failed on master before the fix. | Nothing; wait for an olca-ipc release that includes it. |
 
 Files in `upstream/`:
 

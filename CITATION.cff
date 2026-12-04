@@ -8,8 +8,8 @@ authors:
     orcid: "https://orcid.org/0009-0004-8758-2687"
 repository-code: "https://github.com/ASM-21/olca-contrib"
 url: "https://github.com/ASM-21/olca-contrib"
-version: 0.4.0
-date-released: "2026-11-20"
+version: 0.5.0
+date-released: "2026-12-04"
 license: MPL-2.0
 keywords:
   - openLCA

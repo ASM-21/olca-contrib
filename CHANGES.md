@@ -1,6 +1,6 @@
 # Changes
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-04)
 
 ### Added
 
