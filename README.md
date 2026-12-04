@@ -62,7 +62,7 @@ proc = get_by_name(client, o.Process, "market for steel", location="GLO")
 `find_by` raises and lists the candidates if the name is still ambiguous.
 `get_by_name` resolves through the descriptors and fetches by ID. That
 also avoids a `RestClient` bug in olca-ipc 2.7.0 and earlier, where a name
-with `#` or `?` is cut off in the request. A fix is ready for upstream.
+with `#` or `?` is cut off in the request. The fix was merged upstream as olca-ipc.py pull request #51 on 2026-11-24; until a release of olca-ipc includes it, `get_by_name` avoids the bug.
 
 ## Units
 
