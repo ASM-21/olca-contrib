@@ -6,6 +6,7 @@ authors:
   - family-names: Morrissey
     given-names: Andrew
     orcid: "https://orcid.org/0009-0004-8758-2687"
+doi: "10.5281/zenodo.25198176"
 repository-code: "https://github.com/ASM-21/olca-contrib"
 url: "https://github.com/ASM-21/olca-contrib"
 version: 0.5.0

@@ -1,5 +1,7 @@
 # olca-contrib
 
+[![DOI](https://zenodo.org/badge/1465861045.svg)](https://zenodo.org/badge/latest-doi/1465861045)
+
 Extensions for the [openLCA Python IPC client](https://github.com/GreenDelta/olca-ipc.py):
 safer Monte Carlo, name lookups that handle duplicates, batch calculations
 that always clean up, a process builder, a bridge from measured
