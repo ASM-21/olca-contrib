@@ -1,5 +1,18 @@
 # Changes
 
+## Unreleased
+
+### Fixed
+
+- **`WattTimeClient` could not authenticate or fetch data.** It asked for a
+  token at `/v3/login`, but WattTime API v3 serves it at `/login` (as the
+  official `watttime` client does), and it sent latitude and longitude to
+  `/v3/historical` and `/v3/signal-index`, which take a region. It now
+  resolves the region with `/v3/region-from-loc`, reads the current MOER
+  from the nowcast (`/v3/forecast`, `horizon_hours=0`) instead of
+  `/v3/signal-index`, which returns a 0-100 percentile rather than a rate,
+  and documents that values are lbs CO2/MWh. `tests/test_watttime.py`.
+
 ## 0.5.0 (2026-12-04)
 
 ### Added

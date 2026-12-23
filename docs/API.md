@@ -307,14 +307,17 @@ authoritative mappings.
 
 ### `class WattTimeClient(username=, password=, token=)`
 
-Marginal operating emissions rate lookups. Requires `httpx` and a
-WattTime account. Endpoints and response shapes change between API
-versions, so check current WattTime documentation.
+Marginal operating emissions rate lookups against WattTime API v3.
+Requires `httpx` and a WattTime account. The token comes from `/login`
+and each location is resolved to a WattTime region with
+`/v3/region-from-loc` before data is requested. Values are in lbs CO2/MWh,
+as WattTime reports them; multiply by 0.000453592 for kg CO2/kWh.
 
 | Method | Returns |
 |---|---|
-| `get_current_moer(*, latitude, longitude)` | float or `None` |
-| `get_historical_moer(*, latitude, longitude, start, end)` | list of dicts |
+| `region_for(*, latitude, longitude)` | WattTime region code, cached per location |
+| `get_current_moer(*, latitude, longitude)` | nowcast MOER (lbs CO2/MWh), or `None` on error |
+| `get_historical_moer(*, latitude, longitude, start, end)` | list of `{point_time, value}` dicts, one request |
 
 ---
 
