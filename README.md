@@ -205,7 +205,7 @@ olca pcf-lint pcf-out/SN-001.json --fetch-schema
 python -m pytest
 ```
 
-There are 144 tests and none need a server. `tests/test_real_client.py` runs
+There are 148 tests and none need a server. `tests/test_real_client.py` runs
 the real `olca_ipc.Client` and `RestClient` classes against an in-memory
 fake of the JSON-RPC server, so it fails if the upstream API we depend on
 changes. CI runs the suite against the released packages and against

@@ -169,43 +169,76 @@ class CarbonCalculator:
 class WattTimeClient:
     """Client for WattTime marginal operating emissions rate (MOER) data.
 
-    Requires a WattTime account. Endpoints and response shapes change
-    between API versions, so verify against current WattTime docs.
+    Requires a WattTime account and ``httpx``. Follows WattTime API v3, as
+    the official ``watttime`` Python client (1.4.0) calls it: the token comes
+    from ``/login``, which is not under ``/v3``, and the data endpoints take
+    a grid ``region``, not coordinates, so a latitude and longitude are first
+    resolved with ``/v3/region-from-loc``.
+
+    Values are returned as WattTime reports them, which for ``co2_moer`` is
+    pounds of CO2 per MWh, not the kg CO2/kWh used by ``CarbonCalculator``.
+    Multiply by 0.000453592 to convert.
     """
 
-    BASE_URL = "https://api.watttime.org/v3"
+    API_URL = "https://api.watttime.org"
+    BASE_URL = f"{API_URL}/v3"
+    LOGIN_URL = f"{API_URL}/login"
 
     def __init__(self, username: str = "", password: str = "", token: str = ""):
         self._username = username
         self._password = password
         self._token = token
+        self._regions: dict[tuple[str, str], str] = {}
 
-    def _get_token(self) -> str:
-        if self._token:
-            return self._token
+    @staticmethod
+    def _httpx():
         try:
             import httpx
         except ImportError:
             raise ImportError(
                 "httpx required for WattTime. pip install httpx") from None
-        resp = httpx.get(f"{self.BASE_URL}/login",
-                         auth=(self._username, self._password))
+        return httpx
+
+    def _get_token(self) -> str:
+        if self._token:
+            return self._token
+        resp = self._httpx().get(self.LOGIN_URL,
+                                 auth=(self._username, self._password))
         resp.raise_for_status()
         self._token = resp.json()["token"]
         return self._token
 
+    def _get(self, path: str, params: dict) -> dict:
+        resp = self._httpx().get(
+            f"{self.BASE_URL}/{path}",
+            headers={"Authorization": f"Bearer {self._get_token()}"},
+            params=params,
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+    def region_for(self, *, latitude: float, longitude: float) -> str:
+        """WattTime's region code for a location (``/v3/region-from-loc``)."""
+        key = (str(latitude), str(longitude))
+        if key not in self._regions:
+            data = self._get("region-from-loc", {
+                "latitude": key[0], "longitude": key[1],
+                "signal_type": "co2_moer"})
+            self._regions[key] = data["region"]
+        return self._regions[key]
+
     def get_current_moer(self, *, latitude: float, longitude: float) -> float | None:
+        """Current MOER for a location, in lbs CO2/MWh.
+
+        Reads the nowcast (``/v3/forecast`` with ``horizon_hours=0``).
+        ``/v3/signal-index``, which an earlier version called, returns a
+        0-100 percentile rather than an emissions rate.
+        """
         try:
-            import httpx
-            token = self._get_token()
-            resp = httpx.get(
-                f"{self.BASE_URL}/signal-index",
-                headers={"Authorization": f"Bearer {token}"},
-                params={"latitude": str(latitude), "longitude": str(longitude),
-                        "signal_type": "co2_moer"},
-            )
-            resp.raise_for_status()
-            data = resp.json()
+            region = self.region_for(latitude=latitude, longitude=longitude)
+            data = self._get("forecast", {
+                "region": region, "signal_type": "co2_moer",
+                "horizon_hours": 0})
             if data.get("data"):
                 return data["data"][0].get("value")
         except Exception as e:
@@ -214,17 +247,17 @@ class WattTimeClient:
 
     def get_historical_moer(self, *, latitude: float, longitude: float,
                             start: str, end: str) -> list[dict]:
+        """Historical MOER points for a location (``/v3/historical``).
+
+        Each point is a dict with ``point_time`` and ``value`` (lbs CO2/MWh).
+        The official client splits long ranges into 30-day requests; this
+        method sends one request, so keep ranges short.
+        """
         try:
-            import httpx
-            token = self._get_token()
-            resp = httpx.get(
-                f"{self.BASE_URL}/historical",
-                headers={"Authorization": f"Bearer {token}"},
-                params={"latitude": str(latitude), "longitude": str(longitude),
-                        "signal_type": "co2_moer", "start": start, "end": end},
-            )
-            resp.raise_for_status()
-            return resp.json().get("data", [])
+            region = self.region_for(latitude=latitude, longitude=longitude)
+            return self._get("historical", {
+                "region": region, "signal_type": "co2_moer",
+                "start": start, "end": end}).get("data", [])
         except Exception as e:
             log.error("WattTime API error: %s", e)
             return []
